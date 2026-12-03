@@ -156,6 +156,33 @@ describe('cli/utils/typescript.ts', () => {
       expect(result).toContain('name: string');
     });
 
+    it.each([
+      ['index signatures', '{ [x: string]: { title: string } }', `{ [x: string]: { title: string } }`],
+      ['optional properties', '{ id?: number }', `{ id?: number }`],
+      ['readonly properties', '{ readonly id: number }', `{ readonly id: number }`],
+      ['unions', '{ a: string } | { b: number }', `{ a: string } | { b: number }`],
+    ])('formats types with %s', async (_, type, expected) => {
+      expect(await runTsTypeExtractor({
+        entryFilePath,
+        getEntryFileContents: () => `export type Result = ${type};`,
+        extractResultType: 'Result',
+        tsCompilerOptions: tsCompilerOptions,
+        prettierOptions: DEFAULT_PRETTIER_OPTS,
+      })).toBe(expected);
+    });
+
+    it('formats types that prettier breaks after "="', async () => {
+      const members = Array.from({ length: 5 }, (_, i) => `{ someLongPropertyName${i}: string }`);
+
+      expect(await runTsTypeExtractor({
+        entryFilePath,
+        getEntryFileContents: () => `export type Result = ${members.join(' | ')};`,
+        extractResultType: 'Result',
+        tsCompilerOptions: tsCompilerOptions,
+        prettierOptions: DEFAULT_PRETTIER_OPTS,
+      })).toBe(members.map((member) => `| ${member}`).join('\n  '));
+    });
+
     it('extracts type without formatting when prettierOptions undefined', async () => {
       expect(await runTsTypeExtractor({
         entryFilePath,

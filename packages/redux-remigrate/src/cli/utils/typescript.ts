@@ -123,7 +123,16 @@ export const runTsTypeExtractor = async ({
     statementName: extractResultType
   });
 
-  return prettierOptions
-    ? formatTsCode({ prettierOptions, code })
-    : code;
+  if (!prettierOptions) {
+    return code;
+  }
+
+  const formatted = await formatTsCode({
+    prettierOptions,
+    code: `type __REDUX_REMIGRATE__Format = ${code}`,
+  });
+
+  return formatted
+    .replace(/^type __REDUX_REMIGRATE__Format =\s*/, '')
+    .replace(/;?\s*$/, '');
 };
