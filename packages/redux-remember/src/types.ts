@@ -24,3 +24,9 @@ export type Options = {
 export type ExtendedOptions = Options & {
   driver: Driver
 };
+
+export type UnsafeRehydrateFunction = (keys?: string[]) => Promise<void>;
+
+export type RememberEnhancerStoreExt = {
+  unsafeRehydrate: UnsafeRehydrateFunction
+};
