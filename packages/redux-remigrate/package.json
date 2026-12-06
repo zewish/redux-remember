@@ -84,6 +84,12 @@
   "peerDependencies": {
     "redux": ">=5.0.0",
     "redux-remember": ">=6.0.0",
-    "typescript": ">=5.0.0"
+    "typescript": ">=5.0.0",
+    "@typescript/typescript6": ">=6.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@typescript/typescript6": {
+      "optional": true
+    }
   }
 }

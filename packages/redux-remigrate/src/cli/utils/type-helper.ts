@@ -1,16 +1,15 @@
-import type ts from 'typescript';
 import type { RemigrateOptions } from '../config/index.ts';
 import { runTsTypeExtractor } from './typescript.ts';
 import { getVersionFromFileName, VERSION_FIELD, VERSION_TYPE_PREFIX } from './version.ts';
 
 type ExtractOptions = { version: string } & Pick<
   RemigrateOptions,
-  'tsCompilerOptions' | 'stateFilePath' | 'stateTypeExpression' | 'prettierOptions'
+  'ts' | 'tsCompilerOptions' | 'stateFilePath' | 'stateTypeExpression' | 'prettierOptions'
 >;
 
 type ExtractFileOptions = { versionFilePath: string } & Pick<
   RemigrateOptions,
-  'tsCompilerOptions' | 'prettierOptions'
+  'ts' | 'tsCompilerOptions' | 'prettierOptions'
 >;
 
 export const EXTRACT_TYPE_UTILS = `
@@ -69,12 +68,12 @@ export const extractTypeFromVersionFile = async ({
   ),
 });
 
-export const extractTypeVersion = async ({ filePath, typeExpression, tsCompilerOptions }: {
+export const extractTypeVersion = async ({ filePath, typeExpression, ts, tsCompilerOptions }: {
   filePath: string,
   typeExpression: string,
-  tsCompilerOptions: ts.CompilerOptions
-}): Promise<string | false> => {
+} & Pick<RemigrateOptions, 'ts' | 'tsCompilerOptions'>): Promise<string | false> => {
   const result = await runTsTypeExtractor({
+    ts,
     tsCompilerOptions,
     prettierOptions: undefined,
     entryFilePath: filePath,
@@ -100,7 +99,7 @@ export const extractTypeVersion = async ({ filePath, typeExpression, tsCompilerO
 export const areTypesDifferent = async (
   type1: string,
   type2: string,
-  tsCompilerOptions: ts.CompilerOptions
+  { ts, tsCompilerOptions }: Pick<RemigrateOptions, 'ts' | 'tsCompilerOptions'>
 ): Promise<boolean> => {
   const extractResultType = `__REDUX_REMIGRATE__CompareResult`;
   const code = await runTsTypeExtractor({
@@ -119,6 +118,7 @@ export const areTypesDifferent = async (
         Omit<Type2, '${VERSION_FIELD}'>
       >;
     `,
+    ts,
     tsCompilerOptions,
     prettierOptions: undefined,
   });

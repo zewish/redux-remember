@@ -4,7 +4,8 @@ import path from 'node:path';
 import { createJiti } from 'jiti';
 import { fileExists } from '../../../cli/utils/files.ts';
 import { log } from '../../../cli/utils/common.ts';
-import { loadTsCompilerOpts, getTsImportExtension } from '../../../cli/config/typescript.ts';
+import { loadTs, loadTsCompilerOpts, getTsImportExtension } from '../../../cli/config/typescript.ts';
+import type { TsApi } from '../../../cli/config/types.ts';
 import { loadPrettierConfig } from '../../../cli/config/prettier.ts';
 import { findConfigFile, loadConfigOptions } from '../../../cli/config/index.ts';
 import type { RemigrateConfig } from '../../../types.ts';
@@ -70,6 +71,7 @@ describe('cli/config/index.ts', () => {
         versionFile: '// header'
       }
     };
+    const mockTs = { version: '5.9.3' } as TsApi;
     const mockTsCompilerOptions = { strict: true };
     const mockTsImportExtension = '.ts';
     const mockPrettierOptions = { semi: true };
@@ -77,6 +79,7 @@ describe('cli/config/index.ts', () => {
     beforeEach(() => {
       mockJitiImport.mockResolvedValue({ default: mockConfig });
       vi.mocked(createJiti).mockReturnValue({ import: mockJitiImport } as any);
+      vi.mocked(loadTs).mockResolvedValue(mockTs);
       vi.mocked(loadTsCompilerOpts).mockReturnValue(mockTsCompilerOptions);
       vi.mocked(getTsImportExtension).mockReturnValue(mockTsImportExtension);
       vi.mocked(loadPrettierConfig).mockResolvedValue(mockPrettierOptions);
@@ -95,10 +98,11 @@ describe('cli/config/index.ts', () => {
       expect(result.stateTypeExpression).toBe(mockConfig.stateTypeExpression);
       expect(result.headers).toEqual(mockConfig.headers);
 
-      expect(loadTsCompilerOpts).toHaveBeenCalled();
+      expect(result.ts).toBe(mockTs);
+      expect(loadTsCompilerOpts).toHaveBeenCalledWith(mockTs, undefined);
       expect(result.tsCompilerOptions).toEqual(mockTsCompilerOptions);
 
-      expect(getTsImportExtension).toHaveBeenCalledWith(mockTsCompilerOptions);
+      expect(getTsImportExtension).toHaveBeenCalledWith(mockTs, mockTsCompilerOptions);
       expect(result.tsImportExtension).toBe(mockTsImportExtension);
 
       expect(loadPrettierConfig).toHaveBeenCalled();

@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import ts from 'typescript';
 import fs from 'node:fs/promises';
 import { generateIndexFile } from '../../../cli/generate/generate-index-file.ts';
 import { listTsFiles, MIGRATIONS_DIR, VERSIONS_DIR } from '../../../cli/utils/files.ts';
@@ -26,6 +27,7 @@ describe('cli/generate/generate-index-file.ts', () => {
   const storagePath = '/awesome/storage/path';
   const opts: Parameters<typeof generateIndexFile>[0] = {
     storagePath,
+    ts,
     tsCompilerOptions: { skipLibCheck: true },
     prettierOptions: DEFAULT_PRETTIER_OPTS,
     tsImportExtension: '.ts',

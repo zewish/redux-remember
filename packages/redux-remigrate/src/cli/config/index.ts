@@ -3,7 +3,7 @@ import process from 'node:process';
 import colors from 'picocolors';
 import { createJiti } from 'jiti';
 import type { RemigrateConfig } from '../../types.ts';
-import { getTsImportExtension, loadTsCompilerOpts } from './typescript.ts';
+import { getTsImportExtension, loadTs, loadTsCompilerOpts } from './typescript.ts';
 import { loadPrettierConfig } from './prettier.ts';
 import type { RemigrateOptions } from './types.ts';
 import { log } from '../utils/common.ts';
@@ -49,15 +49,17 @@ export const loadConfigOptions = async (configPath: string): Promise<RemigrateOp
     ? path.resolve(root, filePath) as T
     : undefined as T;
 
-  const tsCompilerOptions = loadTsCompilerOpts(resolve(tsconfigPath));
+  const ts = await loadTs();
+  const tsCompilerOptions = loadTsCompilerOpts(ts, resolve(tsconfigPath));
 
   return {
     storagePath: resolve(storagePath),
     stateFilePath: resolve(stateFilePath),
     stateTypeExpression,
     headers,
+    ts,
     tsCompilerOptions,
-    tsImportExtension: getTsImportExtension(tsCompilerOptions),
+    tsImportExtension: getTsImportExtension(ts, tsCompilerOptions),
     prettierOptions: await loadPrettierConfig(
       resolve(prettierrcPath)
     ),

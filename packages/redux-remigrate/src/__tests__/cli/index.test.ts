@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import ts from 'typescript';
 import { parseArgs } from 'node:util';
 import process from 'node:process';
 import { findConfigFile, loadConfigOptions } from '../../cli/config/index.ts';
@@ -28,6 +29,7 @@ describe('cli/index.ts', async () => {
     storagePath: '/storage',
     stateFilePath: '/state.ts',
     stateTypeExpression: 'AppState',
+    ts,
     tsCompilerOptions: {},
     prettierOptions: {},
     tsImportExtension: '.ts',

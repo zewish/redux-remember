@@ -41,7 +41,7 @@ export const generateVersionFile = async ({
     );
   }
 
-  if (prevType && !await areTypesDifferent(currType, prevType, commonOpts.tsCompilerOptions)) {
+  if (prevType && !await areTypesDifferent(currType, prevType, commonOpts)) {
     return false;
   }
 

@@ -1,10 +1,34 @@
-import ts from 'typescript';
+import type { CompilerOptions } from 'typescript';
 import path from 'node:path';
 import { formatTsDiagnostics } from '../utils/typescript.ts';
 import { RemigrateCliError } from '../utils/common.ts';
-import type { TsImportExtension } from './types.ts';
+import type { TsApi, TsImportExtension } from './types.ts';
 
-export const loadTsCompilerOpts = (tsconfigPath: string | undefined): ts.CompilerOptions => {
+const TS6_PACKAGE = '@typescript/typescript6';
+
+export const loadTs = async (
+  importModule = (id: string) => import(id)
+): Promise<TsApi> => {
+  const ts: TsApi = (await importModule('typescript')).default;
+
+  if (parseInt(ts.version, 10) < 7) {
+    return ts;
+  }
+
+  let ts6: TsApi;
+  try {
+    ts6 = (await importModule(TS6_PACKAGE)).default;
+  } catch {
+    throw new RemigrateCliError(
+      `TypeScript ${ts.version} is not supported yet. Install the TypeScript 6 compatibility package, `
+      + `remigrate then uses it automatically:\n  npm i -D ${TS6_PACKAGE}`
+    );
+  }
+
+  return ts6;
+};
+
+export const loadTsCompilerOpts = (ts: TsApi, tsconfigPath: string | undefined): CompilerOptions => {
   const cfgPath = ts.findConfigFile(
     process.cwd(),
     ts.sys.fileExists,
@@ -22,7 +46,7 @@ export const loadTsCompilerOpts = (tsconfigPath: string | undefined): ts.Compile
 
   if (configFile.error) {
     throw new RemigrateCliError(
-      `Failed to read tsconfig:\n${formatTsDiagnostics([configFile.error])}`
+      `Failed to read tsconfig:\n${formatTsDiagnostics(ts, [configFile.error])}`
     );
   }
 
@@ -34,14 +58,14 @@ export const loadTsCompilerOpts = (tsconfigPath: string | undefined): ts.Compile
 
   if (cmdLine.errors.length > 0) {
     throw new RemigrateCliError(
-      `Failed to parse tsconfig:\n${formatTsDiagnostics(cmdLine.errors)}`
+      `Failed to parse tsconfig:\n${formatTsDiagnostics(ts, cmdLine.errors)}`
     );
   }
 
   return cmdLine.options;
 };
 
-export const getTsImportExtension = (options: ts.CompilerOptions): TsImportExtension => {
+export const getTsImportExtension = (ts: TsApi, options: CompilerOptions): TsImportExtension => {
   if (options.moduleResolution! >= ts.ModuleResolutionKind.Node16) {
     return options.allowImportingTsExtensions
       ? '.ts'

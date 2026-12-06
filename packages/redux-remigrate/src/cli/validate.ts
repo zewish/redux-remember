@@ -1,17 +1,18 @@
-import type ts from 'typescript';
+import type { RemigrateOptions } from './config/index.ts';
 import { createTsProgram, loadTsEntryFile } from './utils/typescript.ts';
 import { log } from './utils/common.ts';
 
-export const validate = ({ storagePath, tsCompilerOptions }: {
-  storagePath: string;
-  tsCompilerOptions: ts.CompilerOptions;
-}) => {
+export const validate = ({ ts, storagePath, tsCompilerOptions }: Pick<
+  RemigrateOptions,
+  'ts' | 'storagePath' | 'tsCompilerOptions'
+>) => {
   const entryFilePath = `${storagePath}/index.ts`;
   const program = createTsProgram({
+    ts,
     entryFilePath,
     options: tsCompilerOptions
   });
 
-  loadTsEntryFile(program, entryFilePath);
+  loadTsEntryFile(ts, program, entryFilePath);
   log.success('Migrations valid');
 };

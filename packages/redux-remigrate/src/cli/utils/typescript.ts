@@ -1,9 +1,10 @@
 import process from 'node:process';
-import ts from 'typescript';
+import type { CompilerOptions, Diagnostic, Program, SourceFile } from 'typescript';
 import { format, type Options as PrettierOptions } from 'prettier';
 import { RemigrateCliError } from './common.ts';
+import type { TsApi } from '../config/types.ts';
 
-export const formatTsDiagnostics = (diagnostics: readonly ts.Diagnostic[]): string => (
+export const formatTsDiagnostics = (ts: TsApi, diagnostics: readonly Diagnostic[]): string => (
   ts.formatDiagnosticsWithColorAndContext(diagnostics, {
     getCanonicalFileName: (f) => f,
     getCurrentDirectory: () => process.cwd(),
@@ -20,17 +21,19 @@ export const formatTsCode = ({ code, prettierOptions }: {
 );
 
 export const createTsProgram = ({
+  ts,
   entryFilePath,
   options,
   readFile = (filePath, originalReadFile) => originalReadFile(filePath),
 }: {
+  ts: TsApi,
   entryFilePath: string,
-  options: ts.CompilerOptions,
+  options: CompilerOptions,
   readFile?: (
     filePath: string,
     originalReadFile: (fileName: string) => string | undefined
   ) => string | undefined,
-}): ts.Program => {
+}): Program => {
   const compilerHost = ts.createCompilerHost(options, true);
   const originalReadFile = compilerHost.readFile;
 
@@ -47,9 +50,10 @@ export const createTsProgram = ({
 };
 
 export const loadTsEntryFile = (
-  program: ts.Program,
+  ts: TsApi,
+  program: Program,
   entryFilePath: string
-): ts.SourceFile => {
+): SourceFile => {
   const sourceFile = program.getSourceFile(entryFilePath);
 
   if (!sourceFile) {
@@ -57,6 +61,7 @@ export const loadTsEntryFile = (
   }
 
   const diagnostics = formatTsDiagnostics(
+    ts,
     [ ...program.getSyntacticDiagnostics(), ...program.getSemanticDiagnostics() ]
     .filter(({ category }) => category === ts.DiagnosticCategory.Error)
   );
@@ -68,12 +73,13 @@ export const loadTsEntryFile = (
   return sourceFile;
 };
 
-export const getTsStatementCode = ({ program, entryFilePath, statementName }: {
-  program: ts.Program,
+export const getTsStatementCode = ({ ts, program, entryFilePath, statementName }: {
+  ts: TsApi,
+  program: Program,
   entryFilePath: string,
   statementName: string
 }): string => {
-  const entry = loadTsEntryFile(program, entryFilePath);
+  const entry = loadTsEntryFile(ts, program, entryFilePath);
   const resultNode = entry.statements.find((statement) => (
     ts.isTypeAliasDeclaration(statement) && statement.name.text === statementName
   ));
@@ -86,26 +92,34 @@ export const getTsStatementCode = ({ program, entryFilePath, statementName }: {
   return typeChecker.typeToString(
     typeChecker.getTypeAtLocation(resultNode),
     undefined,
-    ts.TypeFormatFlags.NodeBuilderFlagsMask,
+    // All flags except SuppressAnyReturnType, which prints `() => any` as `() =>` (invalid code)
+    ts.TypeFormatFlags.NodeBuilderFlagsMask & ~ts.TypeFormatFlags.SuppressAnyReturnType,
   );
 };
 
 export const runTsTypeExtractor = async ({
+  ts,
   entryFilePath,
   getEntryFileContents,
   extractResultType,
   tsCompilerOptions,
   prettierOptions,
 }: {
+  ts: TsApi;
   entryFilePath: string;
   getEntryFileContents: (contents: string) => string;
   extractResultType: string;
-  tsCompilerOptions: ts.CompilerOptions;
+  tsCompilerOptions: CompilerOptions;
   prettierOptions: PrettierOptions | undefined;
 }): Promise<string> => {
   const program = createTsProgram({
+    ts,
     entryFilePath,
-    options: tsCompilerOptions,
+    // The result type is never used, which is an error with noUnusedLocals
+    options: {
+      ...tsCompilerOptions,
+      noUnusedLocals: false
+    },
     readFile(filePath, originalReadFile) {
       const contents = originalReadFile(filePath);
 
@@ -118,6 +132,7 @@ export const runTsTypeExtractor = async ({
   });
 
   const code = getTsStatementCode({
+    ts,
     program,
     entryFilePath,
     statementName: extractResultType

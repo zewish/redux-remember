@@ -1,18 +1,18 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import colors from 'picocolors';
-import ts from 'typescript';
-import type { RemigrateOptions, TsImportExtension } from './config/index.ts';
+import type { RemigrateOptions, TsApi, TsImportExtension } from './config/index.ts';
 import { fileExists, listTsFiles, replaceFileExtension } from './utils/files.ts';
 import { generateIndexFile } from './generate/generate-index-file.ts';
 import { log } from './utils/common.ts';
 
 type CleanupOptions = Pick<
   RemigrateOptions,
-  'storagePath' | 'tsImportExtension' | 'prettierOptions' | 'tsCompilerOptions'
+  'storagePath' | 'tsImportExtension' | 'prettierOptions' | 'ts' | 'tsCompilerOptions'
 >;
 
 const extractTsImports = async (
+  ts: TsApi,
   sourceTsFile: string,
   tsImportExtension: TsImportExtension
 ): Promise<string[]> => {
@@ -39,7 +39,8 @@ const extractTsImports = async (
 
 const cleanupOldFiles = async ({
   storagePath,
-  tsImportExtension
+  tsImportExtension,
+  ts
 }: CleanupOptions): Promise<void> => {
   const migrationsDir = `${storagePath}/migrations`;
   const versionsDir = `${storagePath}/versions`;
@@ -49,7 +50,7 @@ const cleanupOldFiles = async ({
   const usedFiles = new Set<string>();
 
   for (const migrationFile of allMigrationFiles) {
-    for (const versionFile of await extractTsImports(migrationFile, tsImportExtension)) {
+    for (const versionFile of await extractTsImports(ts, migrationFile, tsImportExtension)) {
       usedFiles.add(versionFile);
     }
   }

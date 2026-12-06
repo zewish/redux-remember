@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import type ts from 'typescript';
+import ts from 'typescript';
 import {
   EXTRACT_TYPE_UTILS,
   getTypeExtractorCode,
@@ -56,12 +56,14 @@ describe('cli/utils/type-helper.ts', () => {
         version,
         stateTypeExpression,
         stateFilePath,
+        ts,
         tsCompilerOptions,
         prettierOptions,
       });
 
       expect(runTsTypeExtractorMock).toHaveBeenCalledWith({
         entryFilePath: stateFilePath,
+        ts,
         tsCompilerOptions,
         prettierOptions,
         extractResultType: '__REDUX_REMIGRATE__ExtractResult',
@@ -83,12 +85,14 @@ describe('cli/utils/type-helper.ts', () => {
 
       await extractTypeFromVersionFile({
         versionFilePath,
+        ts,
         tsCompilerOptions,
         prettierOptions,
       });
 
       expect(runTsTypeExtractorMock).toHaveBeenCalledWith({
         entryFilePath: versionFilePath,
+        ts,
         tsCompilerOptions,
         prettierOptions,
         extractResultType: '__REDUX_REMIGRATE__ExtractResult',
@@ -106,6 +110,7 @@ describe('cli/utils/type-helper.ts', () => {
     const run = () => extractTypeVersion({
       filePath: '/fake/state.ts',
       typeExpression: 'MyState',
+      ts,
       tsCompilerOptions,
     });
 
@@ -133,7 +138,7 @@ describe('cli/utils/type-helper.ts', () => {
       expect(await areTypesDifferent(
         '{ foo: string, _remigrateVersion: "1" }',
         '{ foo: number, _remigrateVersion: "2" }',
-        tsCompilerOptions
+        { ts, tsCompilerOptions }
       )).toBe(true);
     });
 
@@ -141,7 +146,7 @@ describe('cli/utils/type-helper.ts', () => {
       expect(await areTypesDifferent(
         '{ foo: string, _remigrateVersion: "3" }',
         '{ foo: string, _remigrateVersion: "4" }',
-        tsCompilerOptions
+        { ts, tsCompilerOptions }
       )).toBe(false);
     });
   });

@@ -27,6 +27,22 @@ npm install redux-remigrate
 pnpm/yarn/bun add redux-remigrate
 ```
 
+### Using TypeScript 7
+
+If using TypeScript 7, install this TypeScript 6 compatibility package:
+
+```bash
+npm install --save-dev @typescript/typescript6
+```
+
+To keep the `tsc` command on TypeScript 7, add this script to your `package.json`:
+
+```json
+"scripts": {
+  "postinstall": "npm rebuild typescript"
+}
+```
+
 ## Quick Start
 
 ### 1. Create a config file

@@ -10,13 +10,14 @@ import { log } from '../utils/common.ts';
 export const generateIndexFile = async (
   {
     storagePath,
+    ts,
     tsCompilerOptions,
     prettierOptions,
     tsImportExtension,
     headers,
   }: Pick<
     RemigrateOptions,
-    'storagePath' | 'tsImportExtension' | 'prettierOptions' | 'tsCompilerOptions' | 'headers'
+    'storagePath' | 'tsImportExtension' | 'prettierOptions' | 'ts' | 'tsCompilerOptions' | 'headers'
   >,
   enableLogging = true
 ): Promise<void> => {
@@ -25,6 +26,7 @@ export const generateIndexFile = async (
     ? await extractTypeVersion({
       filePath: files[files.length - 1],
       typeExpression: `${VERSION_TYPE_PREFIX}${getVersionFromFileName(files[files.length - 1])}`,
+      ts,
       tsCompilerOptions
     })
     : "''";
@@ -33,6 +35,7 @@ export const generateIndexFile = async (
     ? await extractTypeVersion({
       filePath: files[0],
       typeExpression: `${VERSION_TYPE_PREFIX}${getVersionFromFileName(files[0])}`,
+      ts,
       tsCompilerOptions
     })
     : "''";

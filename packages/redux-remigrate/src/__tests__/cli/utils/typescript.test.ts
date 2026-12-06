@@ -16,7 +16,7 @@ describe('cli/utils/typescript.ts', () => {
 
   describe('formatTsDiagnostics()', () => {
     it('returns empty string for empty diagnostics', () => {
-      const result = formatTsDiagnostics([]);
+      const result = formatTsDiagnostics(ts, []);
       expect(result).toBe('');
     });
 
@@ -34,7 +34,7 @@ describe('cli/utils/typescript.ts', () => {
         messageText: 'Type string is not assignable to type number',
       };
 
-      const result = formatTsDiagnostics([diagnostic]);
+      const result = formatTsDiagnostics(ts, [diagnostic]);
       expect(result).toContain(fileName);
       expect(result).toContain(diagnostic.messageText);
       expect(result).toContain(diagnostic.code);
@@ -54,6 +54,7 @@ describe('cli/utils/typescript.ts', () => {
     it('creates a TypeScript program with custom readFile', () => {
       const readFileSpy = vi.fn().mockReturnValue('export type Test = string;');
       const program = createTsProgram({
+        ts,
         entryFilePath,
         options: {},
         readFile: readFileSpy,
@@ -65,6 +66,7 @@ describe('cli/utils/typescript.ts', () => {
 
     it('creates a TypeScript program with default readFile', () => {
       expect(createTsProgram({
+        ts,
         entryFilePath,
         options: { strict: true },
       }).getCompilerOptions().strict).toBe(true);
@@ -74,38 +76,41 @@ describe('cli/utils/typescript.ts', () => {
   describe('loadTsEntryFile()', () => {
     it('loads and returns source file when valid', () => {
       const program = createTsProgram({
+        ts,
         entryFilePath,
         options: {},
         readFile: () => 'export type Test = string;',
       });
 
       expect(
-        loadTsEntryFile(program, entryFilePath).fileName
+        loadTsEntryFile(ts, program, entryFilePath).fileName
       ).toBe(entryFilePath);
     });
 
     it('throws an error when source file does not exist', () => {
       const nonExistentPath = '/bla/bla/non/existent/file.ts';
       const program = createTsProgram({
+        ts,
         entryFilePath,
         options: {},
         readFile: () => 'export type Test = string;',
       });
 
-      expect(() => loadTsEntryFile(program, nonExistentPath)).toThrow(
+      expect(() => loadTsEntryFile(ts, program, nonExistentPath)).toThrow(
         new RemigrateCliError(`Source file not found: ${nonExistentPath}`)
       );
     });
 
     it('throws an error when there are type errors', () => {
       const program = createTsProgram({
+        ts,
         entryFilePath,
         options: {},
         readFile: () => 'const x: number = "not a number";',
       });
 
-      expect(() => loadTsEntryFile(program, entryFilePath)).toThrow(RemigrateCliError);
-      expect(() => loadTsEntryFile(program, entryFilePath)).toThrow(
+      expect(() => loadTsEntryFile(ts, program, entryFilePath)).toThrow(RemigrateCliError);
+      expect(() => loadTsEntryFile(ts, program, entryFilePath)).toThrow(
         'Type resolution failed:'
       );
     });
@@ -113,6 +118,7 @@ describe('cli/utils/typescript.ts', () => {
 
   describe('getTsStatementCode()', () => {
     const createProgram = (readFile: () => string) => createTsProgram({
+        ts,
         entryFilePath,
         options: {},
         readFile
@@ -120,6 +126,7 @@ describe('cli/utils/typescript.ts', () => {
 
     it('extracts type alias code from program', () => {
       const result = getTsStatementCode({
+        ts,
         program: createProgram(() => 'export type MyType = { foo: string; bar: number };'),
         entryFilePath,
         statementName: 'MyType',
@@ -129,8 +136,20 @@ describe('cli/utils/typescript.ts', () => {
       expect(result).toContain('bar: number');
     });
 
+    it('writes out any return types', () => {
+      const result = getTsStatementCode({
+        ts,
+        program: createProgram(() => 'export type MyType = { fn: (x: any) => any };'),
+        entryFilePath,
+        statementName: 'MyType',
+      });
+
+      expect(result).toContain('fn: (x: any) => any;');
+    });
+
     it('throws RemigrateCliError when type alias not found', () => {
       expect(() => getTsStatementCode({
+        ts,
         program: createProgram(() => 'export type MyType = string;'),
         entryFilePath,
         statementName: 'NonExistent',
@@ -140,11 +159,14 @@ describe('cli/utils/typescript.ts', () => {
 
   describe('runTsTypeExtractor()', () => {
     const tsCompilerOptions: ts.CompilerOptions = {
-      skipLibCheck: true
+      skipLibCheck: true,
+      // Set explicitly: the default changed to true in TypeScript 6
+      strict: false,
     };
 
     it('extracts and formats type when prettierOptions provided', async () => {
       const result = await runTsTypeExtractor({
+        ts,
         entryFilePath,
         getEntryFileContents: () => 'export type Result = { id: number; name: string };',
         extractResultType: 'Result',
@@ -163,6 +185,7 @@ describe('cli/utils/typescript.ts', () => {
       ['unions', '{ a: string } | { b: number }', `{ a: string } | { b: number }`],
     ])('formats types with %s', async (_, type, expected) => {
       expect(await runTsTypeExtractor({
+        ts,
         entryFilePath,
         getEntryFileContents: () => `export type Result = ${type};`,
         extractResultType: 'Result',
@@ -175,6 +198,7 @@ describe('cli/utils/typescript.ts', () => {
       const members = Array.from({ length: 5 }, (_, i) => `{ someLongPropertyName${i}: string }`);
 
       expect(await runTsTypeExtractor({
+        ts,
         entryFilePath,
         getEntryFileContents: () => `export type Result = ${members.join(' | ')};`,
         extractResultType: 'Result',
@@ -185,6 +209,7 @@ describe('cli/utils/typescript.ts', () => {
 
     it('extracts type without formatting when prettierOptions undefined', async () => {
       expect(await runTsTypeExtractor({
+        ts,
         entryFilePath,
         getEntryFileContents: () => 'export type Result = { active: boolean };',
         extractResultType: 'Result',
@@ -193,8 +218,23 @@ describe('cli/utils/typescript.ts', () => {
       })).toContain('active: boolean');
     });
 
+    it('ignores noUnusedLocals: the result type is never used', async () => {
+      expect(await runTsTypeExtractor({
+        ts,
+        entryFilePath,
+        getEntryFileContents: () => 'export {}; type Result = { active: boolean };',
+        extractResultType: 'Result',
+        tsCompilerOptions: {
+          ...tsCompilerOptions,
+          noUnusedLocals: true
+        },
+        prettierOptions: undefined,
+      })).toContain('active: boolean');
+    });
+
     it('uses original file contents when not entry file', async () => {
       expect(await runTsTypeExtractor({
+        ts,
         entryFilePath,
         getEntryFileContents: (contents) => {
           expect(contents).toBe('');

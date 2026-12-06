@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import ts from 'typescript';
 import fs from 'node:fs/promises';
 import { generateVersionFile } from '../../../cli/generate/generate-version-file.ts';
 import { listTsFiles, VERSIONS_DIR } from '../../../cli/utils/files.ts';
@@ -41,6 +42,7 @@ describe('cli/generate/generate-version-file.ts', () => {
     storagePath,
     stateFilePath: './src/state/index.ts',
     stateTypeExpression: 'MyPresistedState',
+    ts,
     tsCompilerOptions: { skipLibCheck: true },
     tsImportExtension: '.ts',
     prettierOptions: {},
