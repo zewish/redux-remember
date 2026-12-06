@@ -61,6 +61,24 @@ describe('cli/generate/generate-migration-file.ts', () => {
       );
     });
 
+    it.each(['.ts', '.js', ''] as const)(
+      'writes a .ts migration file when tsImportExtension is "%s"',
+      async (ext) => {
+        const filePath = `${storagePath}/${MIGRATIONS_DIR}/from_${prevVersion}.ts`;
+
+        await generateMigrationFile({
+          ...opts,
+          tsImportExtension: ext
+        });
+
+        expect(mockFileExists).toHaveBeenCalledWith(filePath);
+        expect(mockWriteFile).toHaveBeenCalledWith(
+          filePath,
+          expect.any(String)
+        );
+      }
+    );
+
     it('generates migration with correct imports and function', async () => {
       await generateMigrationFile(opts);
       const content = mockWriteFile.mock.calls[0][1];

@@ -23,7 +23,7 @@ export const generateMigrationFile = async ({
 }): Promise<void> => {
   const prevVersion = getVersionFromFileName(prevVersionFile);
   const currVersion = getVersionFromFileName(currVersionFile);
-  const filePath = `${storagePath}/${MIGRATIONS_DIR}/from_${prevVersion}${tsImportExtension}`;
+  const filePath = `${storagePath}/${MIGRATIONS_DIR}/from_${prevVersion}.ts`;
   const fileName = path.basename(filePath);
   const getVersionType = (version: string) => `${VERSION_TYPE_PREFIX}${version}`;
   const fixExt = (filePath: string) => replaceFileExtension(
