@@ -7,13 +7,15 @@
     ".": "./eslint-config.ts"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@internal/typescript-config": "*",
-    "@typescript-eslint/eslint-plugin": "^8.52.0",
-    "@typescript-eslint/parser": "^8.52.0",
-    "eslint": "^9.39.2",
-    "eslint-import-resolver-typescript": "^4.4.4",
-    "eslint-plugin-import-x": "^4.16.1",
-    "jiti": "^2.6.1",
-    "typescript-eslint": "^8.52.0"
+    "@typescript-eslint/eslint-plugin": "^8.74.0",
+    "@typescript-eslint/parser": "^8.74.0",
+    "eslint": "^10.16.0",
+    "eslint-import-resolver-typescript": "^4.4.6",
+    "eslint-plugin-import-x": "^4.19.0",
+    "globals": "^17.15.0",
+    "jiti": "^2.7.0",
+    "typescript-eslint": "^8.74.0"
   }
 }

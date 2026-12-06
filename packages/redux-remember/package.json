@@ -1,6 +1,6 @@
 {
   "name": "redux-remember",
-  "version": "6.0.2",
+  "version": "6.0.3",
   "description": "Saves and loads your redux state from a key-value store of your choice",
   "author": "Iskren Slavov <iskren.s@gmail.com>",
   "license": "MIT",
@@ -66,11 +66,11 @@
     "@internal/typescript-config": "*",
     "@internal/eslint-config": "*",
     "@internal/bundle": "*",
-    "@types/react": "^19.2.7",
-    "@vitest/coverage-v8": "^4.0.16",
+    "@types/react": "^19.3.3",
+    "@vitest/coverage-v8": "^5.1.2",
     "redux": ">=5.0.1",
-    "rimraf": "^6.1.2",
-    "vitest": "^4.0.16"
+    "rimraf": "^6.1.4",
+    "vitest": "^5.1.2"
   },
   "peerDependencies": {
     "redux": ">=5.0.0"

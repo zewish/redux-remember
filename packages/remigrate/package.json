@@ -1,6 +1,6 @@
 {
   "name": "remigrate",
-  "version": "6.0.7",
+  "version": "6.1.0",
   "description": "CLI wrapper for Redux Remigrate - A TypeScript-first Redux Remember migration layer",
   "author": "Iskren Slavov <iskren.s@gmail.com>",
   "license": "MIT",
@@ -45,9 +45,9 @@
   "devDependencies": {
     "@internal/eslint-config": "*",
     "@internal/typescript-config": "*",
-    "@vitest/coverage-v8": "^4.0.16",
-    "rimraf": "^6.1.2",
-    "vitest": "^4.0.16"
+    "@vitest/coverage-v8": "^5.1.2",
+    "rimraf": "^6.1.4",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "picocolors": "^1.1.1"

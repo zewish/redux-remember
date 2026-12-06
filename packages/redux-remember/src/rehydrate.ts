@@ -89,7 +89,6 @@ export const rehydrate = async (
     rehydrated = true;
   } catch (err) {
     errorHandler(new RehydrateError(err));
-    rehydrated = false;
   }
 
   if (rehydrated) {

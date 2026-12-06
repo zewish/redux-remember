@@ -1,5 +1,5 @@
 import { type Options } from '@babel/preset-env';
-import { type TransformOptions } from '@babel/core';
+import { type InputOptions, type PresetItem } from '@babel/core';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.filename);
@@ -13,17 +13,35 @@ const browsers = [
 const getPresets = ({
   modules,
   targets = { browsers }
-}: Partial<Options> = {}) => [
+}: Partial<Options> = {}): PresetItem[] => [
   require.resolve('@babel/preset-typescript'),
   [require.resolve('@babel/preset-env'), {
     modules,
     targets,
-    loose: true,
-    exclude: ['@babel/plugin-transform-regenerator']
+    exclude: ['@babel/plugin-transform-regenerator', 'transform-typeof-symbol']
   }]
 ];
 
-const config: TransformOptions = {
+const config: InputOptions = {
+  assumptions: {
+    constantReexports: true,
+    enumerableModuleMeta: true,
+    ignoreFunctionLength: true,
+    ignoreToPrimitiveHint: true,
+    mutableTemplateObject: true,
+    noClassCalls: true,
+    noClassPrototypeAssign: true,
+    noConstructorPrimitiveReturn: true,
+    noDocumentAll: true,
+    objectRestNoSymbols: true,
+    privateFieldsAsProperties: true,
+    pureGetters: true,
+    setClassMethods: true,
+    setComputedProperties: true,
+    setPublicClassFields: true,
+    skipForOfIteratorClosing: true,
+    superIsCallableConstructor: true,
+  },
   plugins: [
     [require.resolve('@babel/plugin-transform-object-rest-spread'), {
       useBuiltIns: true

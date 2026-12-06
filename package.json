@@ -8,13 +8,13 @@
     "typecheck": "turbo run typecheck"
   },
   "devDependencies": {
-    "turbo": "^2.8.3",
-    "typescript": "5.9.3"
+    "turbo": "^2.11.13",
+    "typescript": "6.0.3"
   },
   "engines": {
     "node": ">=24"
   },
-  "packageManager": "npm@11.7.0",
+  "packageManager": "npm@11.21.3",
   "workspaces": [
     "internal/*",
     "packages/*"
